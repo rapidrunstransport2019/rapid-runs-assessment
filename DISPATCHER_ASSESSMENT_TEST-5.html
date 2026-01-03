@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rapid Runs Dispatcher Assessment Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .timer {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 20px;
+            margin-top: 15px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .timer.warning {
+            background: #ff6b6b;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .instructions {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 4px;
+        }
+
+        .instructions h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .instructions ul {
+            margin-left: 20px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .question-section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            background: #667eea;
+            color: white;
+            padding: 15px 20px;
+            margin: 30px 0 20px 0;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .question {
+            background: #f8f9fa;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .question-number {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .question-text {
+            margin-bottom: 15px;
+            color: #333;
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option {
+            display: flex;
+            align-items: flex-start;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .option input[type="radio"] {
+            margin-right: 12px;
+            margin-top: 3px;
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+        }
+
+        .option label {
+            cursor: pointer;
+            flex: 1;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .calculation-helper {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 12px;
+            margin-top: 10px;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #856404;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 40px;
+            justify-content: center;
+        }
+
+        button {
+            padding: 14px 40px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-clear {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-clear:hover {
+            background: #d0d0d0;
+        }
+
+        /* Results Screen */
+        .results-container {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .results-container.show {
+            display: block;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+            font-size: 48px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .score-circle.pass {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .score-circle.fail {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff5252 100%);
+        }
+
+        .result-message {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .result-message.pass {
+            color: #667eea;
+        }
+
+        .result-message.fail {
+            color: #ff6b6b;
+        }
+
+        .result-details {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 30px 0;
+            text-align: left;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .result-row:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .result-value {
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .result-value.pass {
+            color: #28a745;
+        }
+
+        .result-value.fail {
+            color: #ff6b6b;
+        }
+
+        .feedback-message {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 8px;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .feedback-message.pass {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+
+        .feedback-message.fail {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #ff6b6b;
+        }
+
+        .btn-new-test {
+            margin-top: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            height: 4px;
+            width: 100%;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .form-container {
+            display: none;
+        }
+
+        .form-container.show {
+            display: block;
+        }
+
+        @media (max-width: 600px) {
+            .content {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 20px;
+            }
+
+            button {
+                padding: 12px 20px;
+                font-size: 14px;
+            }
+
+            .question {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Rapid Runs Transportation</h1>
+            <p>Dispatcher Assessment Test</p>
+            <div id="headerCandidate" style="margin-top: 15px; font-size: 14px; opacity: 0.95;"></div>
+            <p style="margin-top: 20px; font-size: 13px;">40 Questions | 60 Minutes | 80% Passing Score (32/40)</p>
+            <div class="timer" id="timer">60:00</div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="content">
+            <div class="form-container show" id="formContainer">
+                <div class="instructions">
+                    <h3>Test Instructions</h3>
+                    <ul>
+                        <li>You have 60 minutes to complete this assessment</li>
+                        <li>Select one answer per question</li>
+                        <li>A calculator is permitted for math problems</li>
+                        <li>You must score 80% (32 out of 40 correct) to pass</li>
+                        <li>Your results will display immediately upon submission</li>
+                    </ul>
+                </div>
+
+                <form id="testForm">
+                    <!-- Section 1: Philosophy -->
+                    <div class="section-title">Section 1: Operating Philosophy & Rate Discipline (Questions 1-10)</div>
+
+                    <div class="question">
+                        <div class="question-number">Question 1</div>
+                        <div class="question-text">What is Rapid Runs' primary operating philosophy?</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q1" value="a"> <span>a) Maximize miles and volume</span></label>
+                            <label class="option"><input type="radio" name="q1" value="b"> <span>b) Low Miles. High RPM. Systems-Driven Operations</span></label>
+                            <label class="option"><input type="radio" name="q1" value="c"> <span>c) Compete on price with larger carriers</span></label>
+                            <label class="option"><input type="radio" name="q1" value="d"> <span>d) Accept all freight to keep trucks running</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-number">Question 2</div>
+                        <div class="question-text">The $4.50 rate floor represents:</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q2" value="a"> <span>a) Break-even cost</span></label>
+                            <label class="option"><input type="radio" name="q2" value="b"> <span>b) Target operating standard</span></label>
+                            <label class="option"><input type="radio" name="q2" value="c"> <span>c) Absolute minimum acceptable rate</span></label>
+                            <label class="option"><input type="radio" name="q2" value="d"> <span>d) Premium lane pricing</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-number">Question 3</div>
+                        <div class="question-text">What is the $4.25 absolute floor policy?</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q3" value="a"> <span>a) A negotiable guideline</span></label>
+                            <label class="option"><input type="radio" name="q3" value="b"> <span>b) Loads below $4.25 require management approval</span></label>
+                            <label class="option"><input type="radio" name="q3" value="c"> <span>c) Loads below $4.25 are automatically declined with no exception</span></label>
+                            <label class="option"><input type="radio" name="q3" value="d"> <span>d) Applies only to regional freight</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-number">Question 4</div>
+                        <div class="question-text">Rapid Runs prioritizes:</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q4" value="a"> <span>a) Total miles dispatched per week</span></label>
+                            <label class="option"><input type="radio" name="q4" value="b"> <span>b) Rate quality over volume</span></label>
+                            <label class="option"><input type="radio" name="q4" value="c"> <span>c) Driver preferences over profitability</span></label>
+                            <label class="option"><input type="radio" name="q4" value="d"> <span>d) Broker relationships over margins</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-number">Question 5</div>
+                        <div class="question-text">In an all-in RPM calculation, deadhead miles are:</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q5" value="a"> <span>a) Never included</span></label>
+                            <label class="option"><input type="radio" name="q5" value="b"> <span>b) Included only for loads over 200 miles</span></label>
+                            <label class="option"><input type="radio" name="q5" value="c"> <span>c) Always included in the total miles calculation</span></label>
+                            <label class="option"><input type="radio" name="q5" value="d"> <span>d) Calculated separately and not factored into RPM</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-number">Question 6</div>
+                        <div class="question-text">A dispatcher's primary responsibility is to:</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q6" value="a"> <span>a) Maximize freight volume</span></label>
+                            <label class="option"><input type="radio" name="q6" value="b"> <span>b) Keep drivers happy regardless of rate</span></label>
+                            <label class="option"><input type="radio" name="q6" value="c"> <span>c) Protect rate floors and operational standards</span></label>
+                            <label class="option"><input type="radio" name="q6" value="d"> <span>d) Accept loads brokers demand</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-number">Question 7</div>
+                        <div class="question-text">When a load falls below the $4.50 target floor:</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q7" value="a"> <span>a) Accept it anyway if the truck is available</span></label>
+                            <label class="option"><input type="radio" name="q7" value="b"> <span>b) Document and escalate for review</span></label>
+                            <label class="option"><input type="radio" name="q7" value="c"> <span>c) Negotiate with the driver to make the rate work</span></label>
+                            <label class="option"><input type="radio" name="q7" value="d"> <span>d) Automatically decline</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-number">Question 8</div>
+                        <div class="question-text">Deadhead is acceptable when:</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q8" value="a"> <span>a) The truck has time available</span></label>
+                            <label class="option"><input type="radio" name="q8" value="b"> <span>b) It preserves rate quality and strategic positioning</span></label>
+                            <label class="option"><input type="radio" name="q8" value="c"> <span>c) A broker requests it</span></label>
+                            <label class="option"><input type="radio" name="q8" value="d"> <span>d) The driver wants the extra miles</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-number">Question 9</div>
+                        <div class="question-text">Rapid Runs' rate discipline protects:</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q9" value="a"> <span>a) Dispatcher convenience</span></label>
+                            <label class="option"><input type="radio" name="q9" value="b"> <span>b) Volume metrics</span></label>
+                            <label class="option"><input type="radio" name="q9" value="c"> <span>c) Long-term profitability and sustainability</span></label>
+                            <label class="option"><input type="radio" name="q9" value="d"> <span>d) Broker satisfaction</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-number">Question 10</div>
+                        <div class="question-text">What does "Low Miles. High RPM. Systems-Driven Operations" mean?</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q10" value="a"> <span>a) Run as many miles as possible</span></label>
+                            <label class="option"><input type="radio" name="q10" value="b"> <span>b) Accept only premium loads regardless of positioning</span></label>
+                            <label class="option"><input type="radio" name="q10" value="c"> <span>c) Run fewer miles at higher rates through disciplined systems</span></label>
+                            <label class="option"><input type="radio" name="q10" value="d"> <span>d) Minimize driver compensation</span></label>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Calculations -->
+                    <div class="section-title">Section 2: CPM, RPM, and Calculation Problems (Questions 11-20)</div>
+
+                    <div class="question">
+                        <div class="question-number">Question 11</div>
+                        <div class="question-text">A load is 150 loaded miles + 40 miles deadhead (190 total miles). The rate is $950. Calculate all-in RPM:</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q11" value="a"> <span>a) $6.33/mile</span></label>
+                            <label class="option"><input type="radio" name="q11" value="b"> <span>b) $5.00/mile</span></label>
+                            <label class="option"><input type="radio" name="q11" value="c"> <span>c) $5.26/mile</span></label>
+                            <label class="option"><input type="radio" name="q11" value="d"> <span>d) $4.25/mile</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-number">Question 12</div>
+                        <div class="question-text">Fuel consumption calculation: 250 miles at 6.5 MPG, fuel at $3.50/gallon. How much fuel cost?</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q12" value="a"> <span>a) $134.62</span></label>
+                            <label class="option"><input type="radio" name="q12" value="b"> <span>b) $124.50</span></label>
+                            <label class="option"><input type="radio" name="q12" value="c"> <span>c) $145.83</span></label>
+                            <label class="option"><input type="radio" name="q12" value="d"> <span>d) $155.00</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-number">Question 13</div>
+                        <div class="question-text">A load pays $1,400 gross. Fuel cost is $120. Driver pay is 25% of gross AFTER fuel. What is the driver's pay?</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q13" value="a"> <span>a) $350</span></label>
+                            <label class="option"><input type="radio" name="q13" value="b"> <span>b) $320</span></label>
+                            <label class="option"><input type="radio" name="q13" value="c"> <span>c) $280</span></label>
+                            <label class="option"><input type="radio" name="q13" value="d"> <span>d) $400</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-number">Question 14</div>
+                        <div class="question-text">Load revenue: $2,600. Total miles: 380 (loaded + deadhead). Calculate all-in RPM:</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q14" value="a"> <span>a) $6.84/mile</span></label>
+                            <label class="option"><input type="radio" name="q14" value="b"> <span>b) $6.50/mile</span></label>
+                            <label class="option"><input type="radio" name="q14" value="c"> <span>c) $7.00/mile</span></label>
+                            <label class="option"><input type="radio" name="q14" value="d"> <span>d) $6.10/mile</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-number">Question 15</div>
+                        <div class="question-text">A 200-mile load (150 loaded + 50 deadhead) at $950 has what all-in RPM?</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q15" value="a"> <span>a) $6.33/mile</span></label>
+                            <label class="option"><input type="radio" name="q15" value="b"> <span>b) $5.00/mile</span></label>
+                            <label class="option"><input type="radio" name="q15" value="c"> <span>c) $4.75/mile</span></label>
+                            <label class="option"><input type="radio" name="q15" value="d"> <span>d) $5.50/mile</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-number">Question 16</div>
+                        <div class="question-text">If CPM is $3.90 and RPM is $5.13, what is the margin per mile?</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q16" value="a"> <span>a) $1.13/mile</span></label>
+                            <label class="option"><input type="radio" name="q16" value="b"> <span>b) $1.23/mile</span></label>
+                            <label class="option"><input type="radio" name="q16" value="c"> <span>c) $1.50/mile</span></label>
+                            <label class="option"><input type="radio" name="q16" value="d"> <span>d) $0.95/mile</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-number">Question 17</div>
+                        <div class="question-text">A load pays $1,200. Total miles: 320. All-in RPM is:</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q17" value="a"> <span>a) $3.75/mile</span></label>
+                            <label class="option"><input type="radio" name="q17" value="b"> <span>b) $3.95/mile</span></label>
+                            <label class="option"><input type="radio" name="q17" value="c"> <span>c) $4.20/mile</span></label>
+                            <label class="option"><input type="radio" name="q17" value="d"> <span>d) $4.50/mile</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-number">Question 18</div>
+                        <div class="question-text">Fuel calculation: 200 miles at 6.5 MPG, $3.50/gallon. Gross load pay: $1,000. Driver gets 25% of gross AFTER fuel deducted. What does driver earn?</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q18" value="a"> <span>a) $250</span></label>
+                            <label class="option"><input type="radio" name="q18" value="b"> <span>b) $223</span></label>
+                            <label class="option"><input type="radio" name="q18" value="c"> <span>c) $240</span></label>
+                            <label class="option"><input type="radio" name="q18" value="d"> <span>d) $200</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-number">Question 19</div>
+                        <div class="question-text">A 320-mile load (240 loaded + 80 deadhead) at $1,700. All-in RPM is:</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q19" value="a"> <span>a) $5.31/mile</span></label>
+                            <label class="option"><input type="radio" name="q19" value="b"> <span>b) $5.00/mile</span></label>
+                            <label class="option"><input type="radio" name="q19" value="c"> <span>c) $6.00/mile</span></label>
+                            <label class="option"><input type="radio" name="q19" value="d"> <span>d) $4.95/mile</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-number">Question 20</div>
+                        <div class="question-text">If a truck runs 1,350 miles/week at $3.90 CPM, weekly operating cost is:</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q20" value="a"> <span>a) $5,265</span></label>
+                            <label class="option"><input type="radio" name="q20" value="b"> <span>b) $5,130</span></label>
+                            <label class="option"><input type="radio" name="q20" value="c"> <span>c) $6,075</span></label>
+                            <label class="option"><input type="radio" name="q20" value="d"> <span>d) $4,995</span></label>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Load Evaluation -->
+                    <div class="section-title">Section 3: Load Evaluation & Decision-Making (Questions 21-35)</div>
+
+                    <div class="question">
+                        <div class="question-number">Question 21</div>
+                        <div class="question-text">A load is 140 loaded miles + 40 deadhead miles (180 total) at $1,050 revenue. All-in RPM is $5.83. Appointments are clean. Your action:</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q21" value="a"> <span>a) Decline — rate is too low</span></label>
+                            <label class="option"><input type="radio" name="q21" value="b"> <span>b) Accept — rate is above target floor</span></label>
+                            <label class="option"><input type="radio" name="q21" value="c"> <span>c) Escalate for approval</span></label>
+                            <label class="option"><input type="radio" name="q21" value="d"> <span>d) Negotiate for higher rate</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-number">Question 22</div>
+                        <div class="question-text">A load pays $4.40 RPM with 95 miles of deadhead, clean appointments, good broker. Your action:</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q22" value="a"> <span>a) Accept</span></label>
+                            <label class="option"><input type="radio" name="q22" value="b"> <span>b) Decline</span></label>
+                            <label class="option"><input type="radio" name="q22" value="c"> <span>c) Escalate</span></label>
+                            <label class="option"><input type="radio" name="q22" value="d"> <span>d) Request higher rate</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-number">Question 23</div>
+                        <div class="question-text">A load pays $5.10 RPM with 160 miles of deadhead and repositions into a premium lane. Your action:</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q23" value="a"> <span>a) Accept immediately</span></label>
+                            <label class="option"><input type="radio" name="q23" value="b"> <span>b) Decline — too much deadhead</span></label>
+                            <label class="option"><input type="radio" name="q23" value="c"> <span>c) Escalate for management approval</span></label>
+                            <label class="option"><input type="radio" name="q23" value="d"> <span>d) Counter-offer for higher rate</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-number">Question 24</div>
+                        <div class="question-text">A load pays $4.15 RPM with 50 miles deadhead. Your action:</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q24" value="a"> <span>a) Accept</span></label>
+                            <label class="option"><input type="radio" name="q24" value="b"> <span>b) Decline without exception</span></label>
+                            <label class="option"><input type="radio" name="q24" value="c"> <span>c) Escalate to management</span></label>
+                            <label class="option"><input type="radio" name="q24" value="d"> <span>d) Counter-offer</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-number">Question 25</div>
+                        <div class="question-text">Broker offers $3.90 RPM (below absolute floor). Your response:</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q25" value="a"> <span>a) "We can take it if truck is available"</span></label>
+                            <label class="option"><input type="radio" name="q25" value="b"> <span>b) "At this rate, we cannot move this freight. We'll keep your load in mind if rates improve"</span></label>
+                            <label class="option"><input type="radio" name="q25" value="c"> <span>c) "Let me check with driver availability"</span></label>
+                            <label class="option"><input type="radio" name="q25" value="d"> <span>d) "We'll do it as a one-time favor"</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-number">Question 26</div>
+                        <div class="question-text">Load A: $4.80 RPM, 30 miles deadhead, excellent shipper. Load B: $4.40 RPM, 60 miles deadhead, average shipper. Same truck availability. Which do you recommend?</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q26" value="a"> <span>a) Load B — more miles</span></label>
+                            <label class="option"><input type="radio" name="q26" value="b"> <span>b) Load A — better rate and shipper quality</span></label>
+                            <label class="option"><input type="radio" name="q26" value="c"> <span>c) Flip a coin</span></label>
+                            <label class="option"><input type="radio" name="q26" value="d"> <span>d) Take both somehow</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-number">Question 27</div>
+                        <div class="question-text">A load pays $4.35 RPM with 75 miles deadhead. It repositions you for a known premium lane. Your action:</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q27" value="a"> <span>a) Accept — strategic positioning</span></label>
+                            <label class="option"><input type="radio" name="q27" value="b"> <span>b) Decline — below target floor</span></label>
+                            <label class="option"><input type="radio" name="q27" value="c"> <span>c) Escalate — conditional acceptance</span></label>
+                            <label class="option"><input type="radio" name="q27" value="d"> <span>d) Counter for $4.60</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-number">Question 28</div>
+                        <div class="question-text">A load pays $5.25 RPM with clean appointments but requires 180 miles deadhead. Your action:</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q28" value="a"> <span>a) Decline — excessive deadhead</span></label>
+                            <label class="option"><input type="radio" name="q28" value="b"> <span>b) Escalate for management decision</span></label>
+                            <label class="option"><input type="radio" name="q28" value="c"> <span>c) Accept immediately</span></label>
+                            <label class="option"><input type="radio" name="q28" value="d"> <span>d) Negotiate the deadhead</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-number">Question 29</div>
+                        <div class="question-text">Your truck is positioned in Atlanta. A load offers: 250 miles loaded, 120 miles deadhead to get back, $1,850 revenue. All-in RPM is approximately $5.00. Your action:</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q29" value="a"> <span>a) Accept</span></label>
+                            <label class="option"><input type="radio" name="q29" value="b"> <span>b) Decline — deadhead too long</span></label>
+                            <label class="option"><input type="radio" name="q29" value="c"> <span>c) Escalate</span></label>
+                            <label class="option"><input type="radio" name="q29" value="d"> <span>d) Counter-offer</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-number">Question 30</div>
+                        <div class="question-text">A broker consistently offers rates $0.30–0.50 below market and has unreliable load information. Your action:</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q30" value="a"> <span>a) Keep booking with them for volume</span></label>
+                            <label class="option"><input type="radio" name="q30" value="b"> <span>b) Accept one more load</span></label>
+                            <label class="option"><input type="radio" name="q30" value="c"> <span>c) Escalate relationship for management review/potential termination</span></label>
+                            <label class="option"><input type="radio" name="q30" value="d"> <span>d) Negotiate hard on each load</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-number">Question 31</div>
+                        <div class="question-text">You have two driver options for the same load: Driver A: 6 hours available (load requires 5.5 hours). Driver B: 8 hours available (load requires 5.5 hours). Your choice:</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q31" value="a"> <span>a) Driver A — saves time</span></label>
+                            <label class="option"><input type="radio" name="q31" value="b"> <span>b) Driver B — more flexibility</span></label>
+                            <label class="option"><input type="radio" name="q31" value="c"> <span>c) Either — both have adequate hours</span></label>
+                            <label class="option"><input type="radio" name="q31" value="d"> <span>d) Neither — not enough time</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-number">Question 32</div>
+                        <div class="question-text">A load is 110 loaded miles + 90 deadhead miles (200 total) at $950 revenue. Calculate this load's all-in RPM:</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q32" value="a"> <span>a) $4.25/mile</span></label>
+                            <label class="option"><input type="radio" name="q32" value="b"> <span>b) $4.50/mile</span></label>
+                            <label class="option"><input type="radio" name="q32" value="c"> <span>c) $4.75/mile</span></label>
+                            <label class="option"><input type="radio" name="q32" value="d"> <span>d) $5.00/mile</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-number">Question 33</div>
+                        <div class="question-text">A load pays $4.60 RPM with 110 miles of deadhead. Shipper has history of 4-hour delays. Your action:</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q33" value="a"> <span>a) Accept</span></label>
+                            <label class="option"><input type="radio" name="q33" value="b"> <span>b) Decline — detention risk outweighs rate</span></label>
+                            <label class="option"><input type="radio" name="q33" value="c"> <span>c) Escalate with detention risk noted</span></label>
+                            <label class="option"><input type="radio" name="q33" value="d"> <span>d) Accept but warn driver</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-number">Question 34</div>
+                        <div class="question-text">Market is soft (fewer loads). A broker offers $4.10 RPM on your premium lane. Your action:</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q34" value="a"> <span>a) Accept to keep truck running</span></label>
+                            <label class="option"><input type="radio" name="q34" value="b"> <span>b) Decline — below floor regardless of market</span></label>
+                            <label class="option"><input type="radio" name="q34" value="c"> <span>c) Escalate for management decision</span></label>
+                            <label class="option"><input type="radio" name="q34" value="d"> <span>d) Counter at $4.50 minimum</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-number">Question 35</div>
+                        <div class="question-text">A load is $4.50 RPM (target floor) with: Clean shipper/receiver, 45 miles deadhead (ideal), Good broker relationship, Available driver. Your action:</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q35" value="a"> <span>a) Accept</span></label>
+                            <label class="option"><input type="radio" name="q35" value="b"> <span>b) Decline — not premium</span></label>
+                            <label class="option"><input type="radio" name="q35" value="c"> <span>c) Escalate</span></label>
+                            <label class="option"><input type="radio" name="q35" value="d"> <span>d) Counter for $5.00</span></label>
+                        </div>
+                    </div>
+
+                    <!-- Section 4: Broker Negotiation -->
+                    <div class="section-title">Section 4: Broker Negotiation & Rate Protection (Questions 36-40)</div>
+
+                    <div class="question">
+                        <div class="question-number">Question 36</div>
+                        <div class="question-text">A broker you've worked with calls with a load at $4.00 RPM. You know the market rate is $5.00+. Your response:</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q36" value="a"> <span>a) "We can take it this time to keep the relationship"</span></label>
+                            <label class="option"><input type="radio" name="q36" value="b"> <span>b) "Our rate floor is $4.50. If the rate improves to support that standard, we'll reconsider"</span></label>
+                            <label class="option"><input type="radio" name="q36" value="c"> <span>c) "Let me check driver availability first"</span></label>
+                            <label class="option"><input type="radio" name="q36" value="d"> <span>d) "That's too low. Thanks anyway"</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-number">Question 37</div>
+                        <div class="question-text">Broker says: "Your competitor will take this load at $4.10." Your response:</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q37" value="a"> <span>a) "Okay, let's do it at $4.10"</span></label>
+                            <label class="option"><input type="radio" name="q37" value="b"> <span>b) "We operate at different standards. Our floor is $4.25, and we won't compromise on profitability"</span></label>
+                            <label class="option"><input type="radio" name="q37" value="c"> <span>c) "I'll get back to you"</span></label>
+                            <label class="option"><input type="radio" name="q37" value="d"> <span>d) "Maybe that's a better fit for them"</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-number">Question 38</div>
+                        <div class="question-text">You've dispatched 4 loads this week. Total revenue: $18,000. Total miles: 3,200. What is your weekly average RPM?</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q38" value="a"> <span>a) $5.62/mile</span></label>
+                            <label class="option"><input type="radio" name="q38" value="b"> <span>b) $5.50/mile</span></label>
+                            <label class="option"><input type="radio" name="q38" value="c"> <span>c) $5.00/mile</span></label>
+                            <label class="option"><input type="radio" name="q38" value="d"> <span>d) $5.25/mile</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-number">Question 39</div>
+                        <div class="question-text">A new broker sends you a load at $4.45 RPM with 85 miles deadhead. They want an answer immediately. Your action:</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q39" value="a"> <span>a) Say yes immediately</span></label>
+                            <label class="option"><input type="radio" name="q39" value="b"> <span>b) Calculate all-in RPM, evaluate strategically, then respond with decision</span></label>
+                            <label class="option"><input type="radio" name="q39" value="c"> <span>c) Tell them you need 24 hours</span></label>
+                            <label class="option"><input type="radio" name="q39" value="d"> <span>d) Ask the driver first</span></label>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-number">Question 40</div>
+                        <div class="question-text">You notice a broker consistently undercutting rates and pushing for quick decisions. In the last month, you've taken 6 loads averaging $4.30 RPM when market is $4.80+. Your action:</div>
+                        <div class="options">
+                            <label class="option"><input type="radio" name="q40" value="a"> <span>a) Continue the relationship — they're reliable</span></label>
+                            <label class="option"><input type="radio" name="q40" value="b"> <span>b) Escalate pattern to management for relationship evaluation</span></label>
+                            <label class="option"><input type="radio" name="q40" value="c"> <span>c) Try harder negotiation on next load</span></label>
+                            <label class="option"><input type="radio" name="q40" value="d"> <span>d) Accept one more to see if they improve</span></label>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="submit" class="btn-submit">Submit Test</button>
+                        <button type="reset" class="btn-clear">Clear Answers</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="results-container" id="resultsContainer">
+                <div class="score-circle" id="scoreCircle"></div>
+                <div class="result-message" id="resultMessage"></div>
+                <div style="margin-bottom: 20px; font-size: 16px; color: #666;">
+                    <strong id="candidateDisplay"></strong>
+                </div>
+
+                <div class="result-details">
+                    <div class="result-row">
+                        <span class="result-label">Total Questions:</span>
+                        <span class="result-value">40</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Questions Correct:</span>
+                        <span class="result-value" id="correctCount">0</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Score:</span>
+                        <span class="result-value" id="scorePercent">0%</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Passing Score Required:</span>
+                        <span class="result-value">32/40 (80%)</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Status:</span>
+                        <span class="result-value" id="status"></span>
+                    </div>
+                </div>
+
+                <div class="feedback-message" id="feedbackMessage"></div>
+
+                <button type="button" class="btn-submit btn-new-test" onclick="location.reload()">Take Test Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get URL Parameters for Name and Email
+        const params = new URLSearchParams(window.location.search);
+        const candidateName = params.get('name') ? decodeURIComponent(params.get('name')) : '';
+        const candidateEmail = params.get('email') ? decodeURIComponent(params.get('email')) : '';
+
+        // Log for debugging
+        console.log('Candidate Name:', candidateName);
+        console.log('Candidate Email:', candidateEmail);
+
+        // Display name in header immediately
+        if (candidateName) {
+            let headerText = `<strong>Candidate: ${candidateName}</strong>`;
+            if (candidateEmail) {
+                headerText += `<br><small style="opacity: 0.8;">${candidateEmail}</small>`;
+            }
+            const headerDiv = document.getElementById('headerCandidate');
+            if (headerDiv) {
+                headerDiv.innerHTML = headerText;
+            }
+        }
+
+        // Answer Key
+        const answerKey = {
+            q1: 'b', q2: 'b', q3: 'b', q4: 'b', q5: 'c',
+            q6: 'c', q7: 'b', q8: 'b', q9: 'c', q10: 'c',
+            q11: 'c', q12: 'a', q13: 'b', q14: 'a', q15: 'c',
+            q16: 'b', q17: 'a', q18: 'b', q19: 'a', q20: 'a',
+            q21: 'b', q22: 'c', q23: 'b', q24: 'd', q25: 'b',
+            q26: 'b', q27: 'c', q28: 'a', q29: 'c', q30: 'c',
+            q31: 'b', q32: 'c', q33: 'd', q34: 'c', q35: 'a',
+            q36: 'b', q37: 'b', q38: 'a', q39: 'b', q40: 'b'
+        };
+
+        let timeLeft = 3600; // 60 minutes in seconds
+        let testSubmitted = false;
+
+        // Timer
+        function updateTimer() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            document.getElementById('timer').textContent = 
+                `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (timeLeft <= 300) { // 5 minutes
+                document.getElementById('timer').classList.add('warning');
+            }
+
+            if (timeLeft <= 0) {
+                document.getElementById('timer').textContent = 'TIME\'S UP';
+                submitTest();
+            } else {
+                timeLeft--;
+            }
+        }
+
+        setInterval(updateTimer, 1000);
+
+        // Form submission
+        document.getElementById('testForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            submitTest();
+        });
+
+        function submitTest() {
+            if (testSubmitted) return;
+            testSubmitted = true;
+
+            // Calculate score
+            let correctCount = 0;
+            for (let i = 1; i <= 40; i++) {
+                const questionName = `q${i}`;
+                const selectedAnswer = document.querySelector(`input[name="${questionName}"]:checked`);
+                
+                if (selectedAnswer && selectedAnswer.value === answerKey[questionName]) {
+                    correctCount++;
+                }
+            }
+
+            const percentage = Math.round((correctCount / 40) * 100);
+            const passed = correctCount >= 32;
+
+            // Display results
+            document.getElementById('formContainer').classList.remove('show');
+            document.getElementById('resultsContainer').classList.add('show');
+
+            const scoreCircle = document.getElementById('scoreCircle');
+            const resultMessage = document.getElementById('resultMessage');
+            const status = document.getElementById('status');
+            const feedbackMessage = document.getElementById('feedbackMessage');
+
+            // Display candidate name and email
+            let displayText = '';
+            if (candidateName) {
+                displayText = `<strong>Candidate: ${candidateName}</strong>`;
+                if (candidateEmail) {
+                    displayText += `<br><small>${candidateEmail}</small>`;
+                }
+                document.getElementById('candidateDisplay').innerHTML = displayText;
+            }
+
+            document.getElementById('correctCount').textContent = `${correctCount}/40`;
+            document.getElementById('scorePercent').textContent = `${percentage}%`;
+
+            if (passed) {
+                scoreCircle.classList.add('pass');
+                scoreCircle.textContent = percentage + '%';
+                resultMessage.textContent = 'CONGRATULATIONS - YOU PASSED!';
+                resultMessage.classList.add('pass');
+                status.textContent = 'PASSED';
+                status.classList.add('pass');
+                feedbackMessage.classList.add('pass');
+                const name = candidateName || 'Excellent work';
+                feedbackMessage.innerHTML = `
+                    <strong>${name}, congratulations!</strong> You have demonstrated a solid understanding of Rapid Runs' operating model, rate discipline, and dispatch standards. 
+                    <br><br>
+                    You are now eligible for interview and potential placement as a Dispatcher. Contact us at <strong>Martin@rapidrunstransportation.com</strong> or <strong>212-545-0172</strong> to schedule your next steps.
+                `;
+            } else {
+                scoreCircle.classList.add('fail');
+                scoreCircle.textContent = percentage + '%';
+                resultMessage.textContent = 'YOU DID NOT PASS';
+                resultMessage.classList.add('fail');
+                status.textContent = 'DID NOT PASS';
+                status.classList.add('fail');
+                feedbackMessage.classList.add('fail');
+                const name = candidateName || 'You';
+                feedbackMessage.innerHTML = `
+                    <strong>Assessment Result:</strong> You scored ${percentage}%, but a score of 80% (32/40 correct) is required to pass.
+                    <br><br>
+                    <strong>Next Steps:</strong> You are welcome to retake this assessment in 7 days. Focus on:
+                    <ul style="margin-top: 10px; margin-left: 20px;">
+                        <li>Rate floor standards ($4.25 absolute, $4.50 target, $5.00+ premium)</li>
+                        <li>All-in RPM calculations (always include deadhead miles)</li>
+                        <li>Deadhead decision thresholds</li>
+                        <li>Load evaluation criteria</li>
+                        <li>Broker negotiation and rate protection</li>
+                    </ul>
+                    Contact us at <strong>Martin@rapidrunstransportation.com</strong> if you have questions about retesting.
+                `;
+            }
+
+            // Scroll to results
+            window.scrollTo(0, 0);
+        }
+
+        // Update progress bar
+        document.querySelectorAll('input[type="radio"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                const answered = document.querySelectorAll('input[type="radio"]:checked').length;
+                const progress = (answered / 40) * 100;
+                document.getElementById('progressFill').style.width = progress + '%';
+            });
+        });
+
+        // Option selection styling
+        document.querySelectorAll('.option input[type="radio"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                const parent = this.closest('.options');
+                parent.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+                this.closest('.option').classList.add('selected');
+            });
+        });
+    </script>
+</body>
+</html>
